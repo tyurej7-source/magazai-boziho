@@ -66,6 +66,7 @@ h1{font-size:26px;margin:18px 0 12px}h2{font-size:20px;margin:22px 0 12px}
 .list{padding:4px 16px}.item{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;font-size:16px}
 .item:last-child{border-bottom:0}.item .ico{width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}
 .item .grow{flex:1}.item .val{color:var(--muted);font-size:14px}
+.dots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.dot{width:30px;height:30px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:800;color:#fff}.dot.on{background:var(--accent)}
 .tag{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--soft);color:var(--accent);font-weight:700;white-space:nowrap}
 .idin{width:100%;border:0;border-bottom:1px solid var(--line);background:none;font-size:17px;padding:6px 0;color:var(--ink)}
 .avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#0d7a34);color:#fff;font-size:30px;font-weight:800;display:grid;place-items:center;overflow:hidden;flex:none}
@@ -174,14 +175,21 @@ const GAMES = [
     ["Steam $5",56],["Steam $10",109],["Steam $20",213]]}
 ];
 const IDINFO = { ff: "Free Fire ID", pubg: "PUBG ID", tg: "Telegram @username", steam: "Steam логин" };
+const BONUS_EVERY = 10;
 const CATS = [["all","Ҳама","home"],["games","Бозиҳо","game"],["telegram","Telegram","send"]];
 
 /* ===== Ҳолат (дар телефон нигоҳ дошта мешавад — танҳо намоиш) ===== */
-let S = { balance: 0, cart: [], orders: [], topups: [], theme: "light", ids: {}, lang: "tg" };
+let S = { balance: 0, cart: [], orders: [], topups: [], theme: "light", ids: {}, lang: "tg", bonus: null };
 try { const raw = localStorage.getItem("shop_state"); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
 function save() { try { localStorage.setItem("shop_state", JSON.stringify(S)); } catch (e) {} }
 /* Баланс аз бот: бот ҳангоми кушодани Mini App ?b=баланс мефиристад */
-try { const qs = new URLSearchParams(location.search); const b = parseFloat(qs.get("b")); if (isFinite(b)) S.balance = b; const l = qs.get("l"); if (l === "ru" || l === "tg") S.lang = l; } catch (e) {}
+try {
+  const qs = new URLSearchParams(location.search);
+  const b = parseFloat(qs.get("b")); if (isFinite(b)) S.balance = b;
+  const l = qs.get("l"); if (l === "ru" || l === "tg") S.lang = l;
+  const num = k => { const v = parseFloat(qs.get(k)); return isFinite(v) ? v : 0; };
+  if (qs.has("p")) S.bonus = { progress: num("p"), total: num("bt"), refCount: num("rc"), refTopped: num("rtu"), refEarned: num("re"), orders: num("oc") };
+} catch (e) {}
 
 let view = "shop", cat = "all", query = "", gameId = null, topAmount = 50, termsOk = false, termsOpen = false, payAmount = 50, payEnd = 0, timerId = null;
 
@@ -365,9 +373,29 @@ const V = {
       : `<div class="card muted">Ҳоло фармоиш нест.</div>`);
   },
   bonus() {
-    return `<h1>Бонус</h1><div class="card"><b>Дӯстонро даъват кунед</b><p class="muted" style="margin:6px 0 10px">Истиноди худро ба дӯстон фиристед.</p>
-      <div class="card muted" style="word-break:break-all;background:var(--soft);box-shadow:none">${esc(refLink())}</div>
-      <button class="btn" onclick="copyText(refLink(),'Истинод нусха шуд')">Нусха кардани истинод</button></div>`;
+    const bn = S.bonus || { progress: 0, total: 0, refCount: 0, refTopped: 0, refEarned: 0, orders: 0 };
+    const left = Math.max(0, BONUS_EVERY - bn.progress);
+    const dots = Array.from({ length: BONUS_EVERY }, (_, i) => i < bn.progress
+      ? `<span class="dot on">✓</span>` : `<span class="dot"></span>`).join("");
+    return `<h1>Бонус</h1>
+      <div class="card" style="text-align:center">
+        <div style="font-size:34px;font-weight:800">${bn.progress}<span class="muted" style="font-size:20px">/${BONUS_EVERY}</span></div>
+        <div class="muted" style="margin-bottom:12px">${left ? `Боз ${left} харид то бонус` : "Бонус гирифта шуд!"}</div>
+        <div class="dots">${dots}</div>
+      </div>
+      <div class="card list">
+        <div class="item"><span class="ico">${ic("orders", 22)}</span><span class="grow">Харидҳои муваффақ</span><span class="val"><b>${bn.orders}</b></span></div>
+        <div class="item"><span class="ico">${ic("gift", 22)}</span><span class="grow">Бонуси гирифташуда</span><span class="val"><b>${money(bn.total)}</b></span></div>
+      </div>
+      <h2>Дӯстонро даъват кунед</h2>
+      <div class="card"><b>1% аз пуркунии дӯст</b><p class="muted" style="margin:6px 0 10px">Дӯст баланс пур мекунад — 1% аз ҳар пуркунии вай ба шумо меояд.</p>
+        <div class="card muted" style="word-break:break-all;background:var(--soft);box-shadow:none;margin-bottom:10px">${esc(refLink())}</div>
+        <button class="btn" onclick="copyText(refLink(),'Истинод нусха шуд')">Нусха кардани истинод</button></div>
+      <div class="card list">
+        <div class="item"><span class="ico">${ic("user", 22)}</span><span class="grow">Бо истинод омаданд</span><span class="val"><b>${bn.refCount}</b></span></div>
+        <div class="item"><span class="ico">${ic("wallet", 22)}</span><span class="grow">Аз онҳо пур карданд</span><span class="val"><b>${bn.refTopped}</b></span></div>
+        <div class="item"><span class="ico">${ic("gift", 22)}</span><span class="grow">Барои дӯстон гирифта шуд</span><span class="val"><b>${money(bn.refEarned)}</b></span></div>
+      </div>`;
   },
   wallet() {
     return `<div class="row"><h1>Ҳамён</h1><button class="chip" onclick="go('history')">Таърих ${ic("right", 16)}</button></div>
