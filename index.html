@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Taj Donat</title>
+<title>Gemffdonatbot</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#c8102e">
+<meta name="theme-color" content="#1aa64a">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script async src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#fbf3f3;--card:#fff;--ink:#2a0d12;--muted:#8a6f73;--line:#f0dcdc;--accent:#c8102e;--accent2:#8f0b21;--soft:#fde8ea;--shadow:0 6px 18px rgba(120,20,35,.08)}
-[data-theme=dark]{--bg:#140709;--card:#21100f;--ink:#f6e9ea;--muted:#b79a9d;--line:#3a1d20;--soft:#3a1519;--shadow:0 6px 18px rgba(0,0,0,.4)}
+:root{--bg:#f3fbf6;--card:#fff;--ink:#2a0d12;--muted:#8a6f73;--line:#dcf0e2;--accent:#1aa64a;--accent2:#0d7a34;--soft:#e4f7ea;--shadow:0 6px 18px rgba(20,120,60,.08)}
+[data-theme=dark]{--bg:#071409;--card:#0f2117;--ink:#e9f6ee;--muted:#9ab7a3;--line:#1d3a26;--soft:#15291b;--shadow:0 6px 18px rgba(0,0,0,.4)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:14px 16px 170px;max-width:560px;margin:0 auto}
 button{font-family:inherit;cursor:pointer;color:inherit}
@@ -23,11 +23,11 @@ h1{font-size:26px;margin:18px 0 12px}h2{font-size:20px;margin:22px 0 12px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .muted{color:var(--muted);font-size:14px}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#e3283f,#8f0b21);display:grid;place-items:center;color:#fff;font-weight:800}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#22c55e,#0d7a34);display:grid;place-items:center;color:#fff;font-weight:800}
 .brand{font-weight:800;font-size:18px;flex:1}.brand b{color:var(--accent)}
 .circle{width:42px;height:42px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;box-shadow:var(--shadow)}
-.banner{background:linear-gradient(120deg,#2a0508 0%,#6d0a1b 55%,#c8102e 130%);color:#fff;border-radius:26px;padding:20px;box-shadow:var(--shadow)}
-.banner small{color:#f0bcc3;font-size:14px}.banner strong{display:block;font-size:38px;margin-top:4px}.banner strong i{font-size:16px;font-style:normal;opacity:.8}
+.banner{background:linear-gradient(120deg,#07230f 0%,#0d5a28 55%,#1aa64a 130%);color:#fff;border-radius:26px;padding:20px;box-shadow:var(--shadow)}
+.banner small{color:#bcf0cf;font-size:14px}.banner strong{display:block;font-size:38px;margin-top:4px}.banner strong i{font-size:16px;font-style:normal;opacity:.8}
 .pill{background:#fff;color:#2a0d12;border:0;border-radius:18px;padding:13px 16px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
 .pill span{background:var(--accent);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center}
 .search{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:999px;padding:6px;box-shadow:var(--shadow);margin-top:12px}
@@ -48,13 +48,13 @@ h1{font-size:26px;margin:18px 0 12px}h2{font-size:20px;margin:22px 0 12px}
 .pack{background:var(--card);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow)}
 .pack .ic{width:46px;height:46px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:24px}
 .pack b{font-size:16px}.pack .pr{color:var(--muted);font-size:14px}
-.btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0;border-radius:18px;padding:16px;font-weight:800;font-size:16px;width:100%;box-shadow:0 8px 18px rgba(200,16,46,.3)}
+.btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0;border-radius:18px;padding:16px;font-weight:800;font-size:16px;width:100%;box-shadow:0 8px 18px rgba(20,166,74,.3)}
 .btn.sm{padding:11px;font-size:14px;border-radius:12px;margin-top:4px;box-shadow:none}
-.btn.dark{background:#5e0a18;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:14px 16px}
+.btn.dark{background:#0a3e1e;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:14px 16px}
 .btn.ghost{background:var(--soft);color:var(--accent);box-shadow:none}
 .btn.out{background:none;border:1px solid var(--accent);color:var(--accent);box-shadow:none}
 .card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
-.wcard{border-radius:26px;padding:22px;min-height:220px;color:#fff;background:radial-gradient(circle at 80% 20%,rgba(255,255,255,.18),transparent 45%),linear-gradient(135deg,#e3283f,#8f0b21);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 14px 28px rgba(200,16,46,.3)}
+.wcard{border-radius:26px;padding:22px;min-height:220px;color:#fff;background:radial-gradient(circle at 80% 20%,rgba(255,255,255,.18),transparent 45%),linear-gradient(135deg,#22c55e,#0d7a34);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 14px 28px rgba(20,166,74,.3)}
 .wcard .chipic{width:44px;height:32px;border-radius:8px;background:rgba(255,255,255,.55);margin-top:10px}
 .wcard small{letter-spacing:.12em;font-size:12px;opacity:.85}.wcard strong{font-size:44px;display:block}.wcard strong i{font-size:18px;font-style:normal}
 .field{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:20px;padding:6px 18px;margin:12px 0;background:var(--card)}
@@ -68,14 +68,14 @@ h1{font-size:26px;margin:18px 0 12px}h2{font-size:20px;margin:22px 0 12px}
 .item .grow{flex:1}.item .val{color:var(--muted);font-size:14px}
 .tag{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--soft);color:var(--accent);font-weight:700;white-space:nowrap}
 .idin{width:100%;border:0;border-bottom:1px solid var(--line);background:none;font-size:17px;padding:6px 0;color:var(--ink)}
-.avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#e3283f,#8f0b21);color:#fff;font-size:30px;font-weight:800;display:grid;place-items:center;overflow:hidden;flex:none}
+.avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#0d7a34);color:#fff;font-size:30px;font-weight:800;display:grid;place-items:center;overflow:hidden;flex:none}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .badge{display:inline-flex;align-items:center;background:#ffd45c;color:#5c4200;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;margin-top:6px}
 .steps{background:var(--soft);border-radius:18px;padding:14px 14px 14px 32px;margin:12px 0;font-size:15px;line-height:1.5}.steps li{margin-bottom:6px}
 .drop{border:1.5px dashed var(--line);border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px;width:100%;background:none;font-weight:700;font-size:16px}
 .drop span{width:40px;height:40px;border-radius:12px;background:var(--soft);color:var(--accent);display:grid;place-items:center}
 .back{background:none;border:0;color:var(--accent);font-size:16px;font-weight:700;display:flex;align-items:center;gap:4px;padding:6px 0}
-.help{position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:0;background:linear-gradient(135deg,#e3283f,#8f0b21);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(200,16,46,.4)}
+.help{position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:0;background:linear-gradient(135deg,#22c55e,#0d7a34);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(20,166,74,.4)}
 .cartbar{position:fixed;left:16px;right:84px;bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:536px;margin:0 auto;background:var(--card);border-radius:26px;display:flex;justify-content:space-around;padding:10px 4px;box-shadow:0 10px 30px rgba(80,10,20,.18)}
 nav button{background:none;border:0;color:var(--muted);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 8px;border-radius:16px}
@@ -91,7 +91,7 @@ nav button.on{color:var(--accent);font-weight:800}
 /* Агар хатогӣ шавад, ба ҷои саҳифаи холӣ матни хатогӣ нишон дода мешавад */
 window.addEventListener("error", function (e) {
   var a = document.getElementById("app");
-  if (a) a.innerHTML = '<pre style="white-space:pre-wrap;padding:16px;color:#c8102e;font-size:14px">Хатогӣ: ' + String(e.message).replace(/</g, "&lt;") + (e.lineno ? " (сатр " + e.lineno + ")" : "") + "</pre>";
+  if (a) a.innerHTML = '<pre style="white-space:pre-wrap;padding:16px;color:#1aa64a;font-size:14px">Хатогӣ: ' + String(e.message).replace(/</g, "&lt;") + (e.lineno ? " (сатр " + e.lineno + ")" : "") + "</pre>";
 });
 </script>
 <div id="cartbar" class="cartbar"></div>
@@ -116,7 +116,7 @@ function initTg() {
 }
 window.addEventListener("load", initTg);
 (function () { let n = 0; const t = setInterval(() => { initTg(); if (tg || ++n > 20) clearInterval(t); }, 500); })();
-const BOT = "Tajdonat1_bot";
+const BOT = "Gemffdonatbot";
 const ADMIN_ID = 8925376634;   // танҳо ин корбар қалам (✏️)-ро мебинад; тағйир аз тарафи бот тасдиқ мешавад
 const PAY_NUMBER = "062455959";
 const PAY_LINK = "http://pay.expresspay.tj/?A=9762000287017734&s=&c=&f1=133&FIELD2=&FIELD3=";
@@ -327,7 +327,7 @@ function gridHTML(list) {
     <div><b>${esc(g.name)}</b><div class="sub"><span>аз ${money(Math.min(...g.items.map(i => i[1])))}</span>${ic("right", 18)}</div></div></button>${penBtn("adminImg('" + (g.img || g.id + ".jpg") + "')")}</div>`).join("");
 }
 function renderGrid() { $("#grid").innerHTML = gridHTML(filtered()); applyLang($("#grid")); }
-const topBar = () => `<div class="top"><div class="logo">TD</div><div class="brand">Taj <b>Donat</b></div><div class="circle">${ic("bell", 20)}</div></div>`;
+const topBar = () => `<div class="top"><div class="logo">GD</div><div class="brand">Gemff<b>donatbot</b></div><div class="circle">${ic("bell", 20)}</div></div>`;
 const backBtn = to => `<button class="back" onclick="go('${to}')">${ic("left", 20)} Бозгашт</button>`;
 const sec = (title, rows) => `<h2>${title}</h2><div class="card list">${rows}</div>`;
 const rowBtn = (icon, label, val, act) => `<button class="item" onclick="${act}"><span class="ico">${ic(icon, 22)}</span><span class="grow">${label}</span><span class="val">${val || ""}</span>${ic("right", 18)}</button>`;
@@ -371,7 +371,7 @@ const V = {
   },
   wallet() {
     return `<div class="row"><h1>Ҳамён</h1><button class="chip" onclick="go('history')">Таърих ${ic("right", 16)}</button></div>
-      <div class="wcard"><div><b style="font-size:18px">Taj Donat</b><div class="chipic"></div></div>
+      <div class="wcard"><div><b style="font-size:18px">Gemffdonatbot</b><div class="chipic"></div></div>
         <div><small>БАЛАНС</small><strong>${S.balance.toFixed(2).replace(".", ",")} <i>см</i></strong></div><small>TAJ DONAT WALLET</small></div>
       <div class="card" style="margin-top:16px"><b style="font-size:19px">Маблағи пуркунӣ</b>
         <div class="field"><input id="amount" inputmode="decimal" value="${topAmount}" oninput="setAmount(parseFloat(this.value.replace(',','.'))||0)"><b class="muted">см</b></div>
