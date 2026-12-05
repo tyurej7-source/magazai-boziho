@@ -45,6 +45,20 @@ h1{font-size:26px;margin:18px 0 12px}h2{font-size:20px;margin:22px 0 12px}
 .game .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .game:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(20,3,6,.85))}
 .game>div{position:relative;z-index:1}.game b{font-size:17px;display:block}.game .sub{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:14px;opacity:.9}
+.steps{display:flex;align-items:center;gap:10px;margin:14px 0}
+.step{display:flex;align-items:center;gap:7px;color:var(--muted);font-weight:700;font-size:14px}
+.step .num{width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--muted);display:grid;place-items:center;font-size:13px;flex:none}
+.step.on{color:var(--accent)}.step.on .num{background:var(--accent);color:#fff}
+.step-line{flex:1;height:2px;background:var(--line)}
+.pick{background:var(--card);border-radius:20px;padding:14px;position:relative;box-shadow:var(--shadow);text-align:center;border:0;width:100%}
+.pick .cat{font-size:11px;letter-spacing:.05em;color:var(--muted);text-transform:uppercase;text-align:left;display:block}
+.pick .radio{position:absolute;top:14px;right:14px;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-size:12px}
+.pick .radio.on{background:var(--accent);border-color:var(--accent)}
+.pick .art{margin:10px auto 6px;display:flex;justify-content:center}
+.pick b{font-size:16px;display:block}
+.pick .pr{color:var(--accent);font-weight:800;margin:4px 0 10px}
+.pick .addbtn{background:var(--soft);color:var(--accent);border:0;border-radius:14px;padding:11px;font-weight:700;width:100%;font-size:14px}
+.pick .addbtn.on{background:var(--accent);color:#fff}
 .pack{background:var(--card);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow)}
 .pack .ic{width:46px;height:46px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:24px}
 .pack b{font-size:16px}.pack .pr{color:var(--muted);font-size:14px}
@@ -234,7 +248,9 @@ const RU = [
   ["ID ё сабад хеле калон аст. Камтар интихоб кунед.","ID или корзина слишком большие. Выберите меньше."],
   ["Аввал чекро интихоб кунед","Сначала выберите чек"],["Вақт тамом шуд","Время вышло"],["Дар давоми ","В течение "],
   ["Баланс баъд аз тасдиқи пардохт аз тарафи админ зиёд мешавад. Чекро ба бот фиристед.","Баланс пополнится после подтверждения оплаты администратором. Отправьте чек боту."],
-  ["алмаз","алмазов"],["Ваучер ҳафта","Ваучер на неделю"],["Ваучер моҳона","Ваучер на месяц"],[" моҳ"," мес."]
+  ["алмаз","алмазов"],["Ваучер ҳафта","Ваучер на неделю"],["Ваучер моҳона","Ваучер на месяц"],[" моҳ"," мес."],
+  ["Молҳо","Товары"],["Гиранда","Получатель"],["Якчанд молро интихоб кардан мумкин аст","Можно выбрать несколько товаров"],
+  ["Иловашуд","Добавлено"],["Молро интихоб кунед","Выбрать товар"]
 ].sort((a, b) => b[0].length - a[0].length);
 function tr(s) {
   if (typeof S === "undefined" || S.lang !== "ru" || typeof s !== "string") return s;
@@ -288,6 +304,12 @@ function adminTerms() { openTg(`https://t.me/${BOT}?start=terms`); }
 function openPay() { if (tg && tg.openLink) tg.openLink(PAY_LINK); else window.open(PAY_LINK, "_blank"); }
 
 /* ===== Амалҳо ===== */
+function isInCart(gid, idx) { return S.cart.some(c => c.gid === gid && c.idx === idx); }
+function toggleCartItem(gid, idx) {
+  const i = S.cart.findIndex(c => c.gid === gid && c.idx === idx);
+  if (i >= 0) { S.cart.splice(i, 1); save(); render(); return; }
+  addToCart(gid, idx);
+}
 function addToCart(gid, idx) {
   const g = GAMES.find(x => x.id === gid), it = g.items[idx];
   const found = S.cart.find(c => c.gid === gid && c.idx === idx);
@@ -365,13 +387,20 @@ const V = {
   },
   game() {
     const g = GAMES.find(x => x.id === gameId);
-    return `${backBtn("shop")}<h1 style="display:flex;align-items:center;gap:10px">${artSvg(g.art, 36)} ${esc(g.name)}</h1>
-      <div class="grid">${g.items.map((it, i) => `<div class="pack"><div class="ic">${artSvg(g.art, 32)}</div><b>${esc(it[0])}</b><div class="pr">${money(it[1])}</div>
-        <button class="btn sm" onclick="addToCart('${g.id}',${i})">Илова кардан +</button></div>`).join("")}</div>`;
+    return `${backBtn("shop")}
+      <div class="steps"><div class="step on"><span class="num">1</span>Молҳо</div><div class="step-line"></div><div class="step"><span class="num">2</span>Гиранда</div></div>
+      <h1 style="display:flex;align-items:center;gap:10px">${artSvg(g.art, 36)} ${esc(g.name)}</h1>
+      <p class="muted" style="margin:-8px 0 12px">Якчанд молро интихоб кардан мумкин аст</p>
+      <div class="grid">${g.items.map((it, i) => { const on = isInCart(g.id, i); return `<button class="pick" onclick="toggleCartItem('${g.id}',${i})">
+        <span class="cat">${esc(g.name)}</span><span class="radio ${on ? "on" : ""}">${on ? "✓" : ""}</span>
+        <div class="art">${artSvg(g.art, 54)}</div><b>${esc(it[0])}</b><div class="pr">${money(it[1])}</div>
+        <span class="addbtn ${on ? "on" : ""}">${on ? "✓ Иловашуд" : "Илова кардан +"}</span></button>`; }).join("")}</div>`;
   },
   cart() {
     if (!S.cart.length) return `${backBtn("shop")}<div class="card muted">Сабад холӣ аст.</div>`;
-    return `${backBtn("shop")}<h1>Сабад</h1>
+    return `${backBtn("shop")}
+      <div class="steps"><div class="step on"><span class="num">✓</span>Молҳо</div><div class="step-line"></div><div class="step on"><span class="num">2</span>Гиранда</div></div>
+      <h1>Сабад</h1>
       ${S.cart.map((c, i) => `<div class="card row"><div><b>${esc(c.name)}</b><div class="muted">${esc(c.game)} · ${money(c.price)}</div></div>
         <div class="row"><button class="circle" onclick="changeQty(${i},-1)">−</button><b>${c.qty}</b><button class="circle" onclick="changeQty(${i},1)">+</button></div></div>`).join("")}
       <div class="card">${cartKeys().map(k => `<label class="muted" for="pid-${k}">${IDINFO[k]}</label>
@@ -458,7 +487,9 @@ const V = {
 };
 function renderCartBar() {
   const n = cartCount();
-  $("#cartbar").innerHTML = (n && view !== "cart" && view !== "pay") ? `<button class="btn" onclick="go('cart')">Сабад (${n}) — ${money(cartTotal())}</button>` : "";
+  if (!n || view === "cart" || view === "pay") { $("#cartbar").innerHTML = ""; return; }
+  const label = view === "game" ? `Ҳамагӣ: ${money(cartTotal())} — Молро интихоб кунед` : `Сабад (${n}) — ${money(cartTotal())}`;
+  $("#cartbar").innerHTML = `<button class="btn" onclick="go('cart')">${label}</button>`;
 }
 function renderNav() {
   const items = [["shop", "shop", "Мағоза"], ["orders", "orders", "Фармоишҳо"], ["bonus", "gift", "Бонус"], ["wallet", "wallet", "Ҳамён"], ["profile", "user", "Профил"]];
