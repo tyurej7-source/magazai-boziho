@@ -389,7 +389,7 @@ const V = {
     const g = GAMES.find(x => x.id === gameId);
     return `${backBtn("shop")}
       <div class="steps"><div class="step on"><span class="num">1</span>Молҳо</div><div class="step-line"></div><div class="step"><span class="num">2</span>Гиранда</div></div>
-      <h1 style="display:flex;align-items:center;gap:10px">${artSvg(g.art, 36)} ${esc(g.name)}</h1>
+      <h1 style="display:flex;align-items:center;gap:10px">${artSvg(g.art, 36)} ${esc(g.name)}${penBtn("adminImg('" + (g.img || g.id + ".jpg") + "')").replace('class="pen"','class="pen inl"')}</h1>
       <p class="muted" style="margin:-8px 0 12px">Якчанд молро интихоб кардан мумкин аст</p>
       <div class="grid">${g.items.map((it, i) => { const on = isInCart(g.id, i); return `<button class="pick" onclick="toggleCartItem('${g.id}',${i})">
         <span class="cat">${esc(g.name)}</span><span class="radio ${on ? "on" : ""}">${on ? "✓" : ""}</span>
