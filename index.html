@@ -480,6 +480,8 @@ const V = {
         <div><b style="font-size:18px">${esc(name)}</b><div class="muted">${tgUser && tgUser.username ? "@" + esc(tgUser.username) : ""}</div>
         ${tgUser && tgUser.is_premium ? `<span class="badge">👑 Premium</span>` : ""}</div></div></div>
       ${sec("Ҳисоб", rowBtn("card", "Рақами мизоҷ", tgUser ? "№ " + tgUser.id : "—", "copyText('" + (tgUser ? tgUser.id : "") + "','Рақам нусха шуд')")
+        + rowBtn("user", "ID-и Telegram", tgUser ? tgUser.id : "ёфт нашуд", "copyText('" + (tgUser ? tgUser.id : "") + "','ID нусха шуд')")
+        + rowBtn("shield", "Админ ҳастед?", isAdmin() ? "Ҳа ✅" : "Не ❌", "")
         + rowBtn("orders", "Фармоишҳои ман", S.orders.length, "go('orders')") + rowBtn("clock", "Таърихи баланс", "", "go('history')") + rowBtn("gift", "Дӯстонро даъват кунед", "", "go('bonus')"))}
       <h2>Профили бозӣ</h2><div class="card list">${Object.keys(IDINFO).map(k => `<div class="item"><span class="ico">${ic("game", 22)}</span><div class="grow"><div class="val">${IDINFO[k]}</div>
         <input class="idin" value="${esc((S.ids || {})[k] || "")}" placeholder="Ворид кунед" onchange="S.ids['${k}']=this.value.trim();save();toast('Нигоҳ дошта шуд')"></div></div>`).join("")}</div>
