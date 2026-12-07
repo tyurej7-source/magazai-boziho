@@ -150,7 +150,8 @@ const BOT = "Gemffdonatbot";
 const ADMIN_ID = 8925376634;   // танҳо ин корбар қалам (✏️)-ро мебинад; тағйир аз тарафи бот тасдиқ мешавад
 const PAY_NUMBER = "062455959";
 const PAY_LINK = "http://pay.expresspay.tj/?A=9762000287017734&s=&c=&f1=133&FIELD2=&FIELD3=";
-const UPLOAD_URL = ""; // суроғаи сервер барои қабули чек (баъд аз сохтани сервер пур мекунем)
+const UPLOAD_URL = "";
+const NICK_API = "https://tajdonatbot-3.onrender.com";
 let TERMS = "Баланс баъд аз тасдиқи пардохт аз тарафи админ зиёд мешавад. Чекро ба бот фиристед."; // худатон иваз кунед
 
 /* ===== Нишонаҳо ===== */
@@ -321,6 +322,23 @@ function addToCart(gid, idx) {
 function changeQty(i, d) { S.cart[i].qty += d; if (S.cart[i].qty <= 0) S.cart.splice(i, 1); save(); render(); }
 const BOT_KEYS = { "ff-cis": "ffc", "ff-id": "ffi", "pubg": "pubg", "tg-prem": "tgp", "tg-stars": "tgs", "steam": "steam" };
 const b64u = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+let nickTimer = null;
+function onPidInput(inp) {
+  clearTimeout(nickTimer);
+  const key = inp.dataset.key, box = $("#nick-" + key);
+  if (!NICK_API) return;
+  const pid = inp.value.trim();
+  if (!pid) { box.textContent = ""; return; }
+  box.textContent = "Санҷида истодааст...";
+  nickTimer = setTimeout(async () => {
+    try {
+      const r = await fetch(`${NICK_API}/check?key=${inp.dataset.gid}&idx=${inp.dataset.idx}&pid=${encodeURIComponent(pid)}`);
+      const d = await r.json();
+      if (!d.ok) { box.textContent = ""; return; }
+      box.innerHTML = d.valid ? `👤 Ник: <b style="color:var(--accent)">${esc(d.name || "")}</b>` : `⚠️ ID ёфт нашуд`;
+    } catch (e) { box.textContent = ""; }
+  }, 500);
+}
 function checkout() {
   const keys = cartKeys(), ids = {};
   if (keys.length > 1) return toast("Ҳар дафъа як навъи бозиро харед (масалан, танҳо Free Fire).");
@@ -405,8 +423,11 @@ const V = {
       <h1>Сабад</h1>
       ${S.cart.map((c, i) => `<div class="card row"><div><b>${esc(c.name)}</b><div class="muted">${esc(c.game)} · ${money(c.price)}</div></div>
         <div class="row"><button class="circle" onclick="changeQty(${i},-1)">−</button><b>${c.qty}</b><button class="circle" onclick="changeQty(${i},1)">+</button></div></div>`).join("")}
-      <div class="card">${cartKeys().map(k => `<label class="muted" for="pid-${k}">${IDINFO[k]}</label>
-        <div class="field"><input id="pid-${k}" value="${esc((S.ids || {})[k] || "")}" onchange="S.ids['${k}']=this.value.trim();save()" style="font-size:22px"></div>`).join("")}
+      <div class="card">${cartKeys().map(k => { const sample = S.cart.find(c => GAMES.find(g => g.id === c.gid).idKey === k);
+        return `<label class="muted" for="pid-${k}">${IDINFO[k]}</label>
+        <div class="field"><input id="pid-${k}" data-gid="${sample.gid}" data-idx="${sample.idx}" data-key="${k}" value="${esc((S.ids || {})[k] || "")}"
+          oninput="onPidInput(this)" onchange="S.ids['${k}']=this.value.trim();save()" style="font-size:22px"></div>
+        <div id="nick-${k}" class="muted" style="margin:-6px 0 10px;min-height:18px;font-size:14px"></div>`; }).join("")}
         <div class="row"><span>Ҷамъ:</span><b>${money(cartTotal())}</b></div>
         <div class="row muted"><span>Балансатон:</span><span>${money(S.balance)}</span></div></div>
       <button class="btn" onclick="checkout()">Харидан — ${money(cartTotal())}</button>`;
