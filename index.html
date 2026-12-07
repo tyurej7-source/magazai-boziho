@@ -205,6 +205,7 @@ const GAMES = [
     ["Steam $5",56],["Steam $10",109],["Steam $20",213]]}
 ];
 const IDINFO = { ff: "Free Fire ID", pubg: "PUBG ID", tg: "Telegram @username", steam: "Steam логин" };
+const DONATIX_KEY = { "ff-cis": "ffc", "ff-id": "ffi", "pubg": "pubg", "tg-prem": "tgp", "tg-stars": "tgs" };
 const BONUS_EVERY = 10;
 const CATS = [["all","Ҳама","home"],["games","Бозиҳо","game"],["telegram","Telegram","send"]];
 
@@ -332,7 +333,9 @@ function onPidInput(inp) {
   box.textContent = "Санҷида истодааст...";
   nickTimer = setTimeout(async () => {
     try {
-      const r = await fetch(`${NICK_API}/check?key=${inp.dataset.gid}&idx=${inp.dataset.idx}&pid=${encodeURIComponent(pid)}`);
+      const dk = DONATIX_KEY[inp.dataset.gid];
+      if (!dk) { box.textContent = ""; return; }
+      const r = await fetch(`${NICK_API}/check?key=${dk}&idx=${inp.dataset.idx}&pid=${encodeURIComponent(pid)}`);
       const d = await r.json();
       if (!d.ok) { box.textContent = ""; return; }
       box.innerHTML = d.valid ? `👤 Ник: <b style="color:var(--accent)">${esc(d.name || "")}</b>` : `⚠️ ID ёфт нашуд`;
