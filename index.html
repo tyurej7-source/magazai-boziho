@@ -134,7 +134,6 @@ let CFG = {};   // config.json: админ аз бот иваз мекунад (
 try {
   fetch("config.json?t=" + Date.now()).then(r => (r.ok ? r.json() : {})).then(c => {
     CFG = c || {}; if (CFG.terms) TERMS = CFG.terms;
-    if (CFG.prices) for (const g of GAMES) { const key = BOT_KEYS[g.id]; if (key && Array.isArray(CFG.prices[key])) g.items.forEach((it,i) => { if (Number.isFinite(Number(CFG.prices[key][i]))) it[1] = Number(CFG.prices[key][i]); }); }
     if (typeof render === "function") render();
   }).catch(() => {});
 } catch (e) {}
@@ -150,7 +149,7 @@ window.addEventListener("load", initTg);
 const BOT = "Gemffdonatbot";
 const ADMIN_ID = 8925376634;   // танҳо ин корбар қалам (✏️)-ро мебинад; тағйир аз тарафи бот тасдиқ мешавад
 const PAY_NUMBER = "062455959";
-let PAY_LINK = "http://pay.expresspay.tj/?A=9762000287017734&s=&c=&f1=133&FIELD2=&FIELD3=";
+const PAY_LINK = "http://pay.expresspay.tj/?A=9762000287017734&s=&c=&f1=133&FIELD2=&FIELD3=";
 const UPLOAD_URL = "";
 const NICK_API = "https://tajdonatbot-3.onrender.com";
 let TERMS = "Баланс баъд аз тасдиқи пардохт аз тарафи админ зиёд мешавад. Чекро ба бот фиристед."; // худатон иваз кунед
@@ -211,21 +210,19 @@ const BONUS_EVERY = 10;
 const CATS = [["all","Ҳама","home"],["games","Бозиҳо","game"],["telegram","Telegram","send"]];
 
 /* ===== Ҳолат (дар телефон нигоҳ дошта мешавад — танҳо намоиш) ===== */
-let initialReceipt = null;
 let S = { balance: 0, cart: [], orders: [], topups: [], theme: "light", ids: {}, lang: "tg", bonus: null };
 try { const raw = localStorage.getItem("shop_state"); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
 function save() { try { localStorage.setItem("shop_state", JSON.stringify(S)); } catch (e) {} }
 /* Баланс аз бот: бот ҳангоми кушодани Mini App ?b=баланс мефиристад */
 try {
   const qs = new URLSearchParams(location.search);
-  if (qs.has("receipt")) { try { const z=qs.get("receipt").replace(/-/g,"+").replace(/_/g,"/"); initialReceipt = JSON.parse(decodeURIComponent(escape(atob(z + "=".repeat((4-z.length%4)%4))))); } catch(e) {} }
   const b = parseFloat(qs.get("b")); if (isFinite(b)) S.balance = b;
   const l = qs.get("l"); if (l === "ru" || l === "tg") S.lang = l;
   const num = k => { const v = parseFloat(qs.get(k)); return isFinite(v) ? v : 0; };
   if (qs.has("p")) S.bonus = { progress: num("p"), total: num("bt"), refCount: num("rc"), refTopped: num("rtu"), refEarned: num("re"), orders: num("oc") };
 } catch (e) {}
 
-let view = initialReceipt ? "receipt" : "shop", cat = "all", query = "", gameId = null, receiptData = initialReceipt, topAmount = 50, termsOk = false, termsOpen = false, payAmount = 50, payEnd = 0, timerId = null, paymentMethod = "dc";
+let view = "shop", cat = "all", query = "", gameId = null, topAmount = 50, termsOk = false, termsOpen = false, payAmount = 50, payEnd = 0, timerId = null;
 
 /* ===== Забонҳо: тоҷикӣ ва русӣ ===== */
 const RU = [
@@ -238,7 +235,7 @@ const RU = [
   ["Ҳамён","Кошелёк"],["Таърихи баланс","История баланса"],["Таърих","История"],["Маблағи пуркунӣ","Сумма пополнения"],
   ["Шартҳо ▾","Условия ▾"],["Шартҳои хизматрасониро қабул мекунам","Принимаю условия обслуживания"],
   ["Маҳз интиқол диҳед","Переведите точно"],["Пардохт кардан","Оплатить"],["Истиноди пардохт кушода мешавад","Откроется ссылка для оплаты"],
-  ["Ё ба рақами ${paymentMethod === "alif" ? "Алиф" : "DC"}:","Или на номер DC:"],["Пулро бо истинод ё ба рақами боло фиристед.","Отправьте деньги по ссылке или на номер выше."],
+  ["Ё ба рақами DC:","Или на номер DC:"],["Пулро бо истинод ё ба рақами боло фиристед.","Отправьте деньги по ссылке или на номер выше."],
   ["Интиқолро дар барнома тасдиқ кунед.","Подтвердите перевод в приложении."],
   ["Ба ин ҷо баргашта, чекро фиристед ва «Ман пардохт кардам»-ро пахш кунед.","Вернитесь сюда, отправьте чек и нажмите «Я оплатил»."],
   ["Аллакай пардохтед?","Уже оплатили?"],["Скриншоти чекро интихоб кунед ва «Ман пардохт кардам»-ро пахш кунед.","Выберите скриншот чека и нажмите «Я оплатил»."],
@@ -308,7 +305,7 @@ const isAdmin = () => !!(tgUser && tgUser.id === ADMIN_ID);
 const penBtn = act => isAdmin() ? `<button class="pen" onclick="event.stopPropagation();${act}" aria-label="Таҳрир">${ic("pen", 18)}</button>` : "";
 function adminImg(file) { const stem = file.replace(/\.(jpg|jpeg|png)$/i, ""); openTg(`https://t.me/${BOT}?start=img_${stem}`); }
 function adminTerms() { openTg(`https://t.me/${BOT}?start=terms`); }
-function openPay() { const link = paymentMethod === "alif" ? (CFG.alif_pay_link || "") : PAY_LINK; if (!link) return toast("Истиноди пардохт танзим нашудааст"); if (tg && tg.openLink) tg.openLink(link); else window.open(link, "_blank"); }
+function openPay() { if (tg && tg.openLink) tg.openLink(PAY_LINK); else window.open(PAY_LINK, "_blank"); }
 
 /* ===== Амалҳо ===== */
 function isInCart(gid, idx) { return S.cart.some(c => c.gid === gid && c.idx === idx); }
@@ -367,7 +364,6 @@ function startPay() {
   const v = parseFloat(String($("#amount").value).replace(",", "."));
   if (!v || v <= 0) return toast("Маблағро дуруст ворид кунед");
   if (!termsOk) return toast("Шартҳои хизматрасониро қабул кунед");
-  if (paymentMethod !== "dc" && !CFG.alif_pay_link) return toast("Маълумоти пардохти Алиф ҳанӯз аз тарафи админ илова нашудааст.");
   checkFile = null; payAmount = v; payEnd = Date.now() + 10 * 60 * 1000; go("pay");
 }
 function sendCheck() { openTg(`https://t.me/${BOT}?start=check_${payAmount}`); }
@@ -444,17 +440,6 @@ const V = {
       <div class="muted">${o.date} · ID: ${esc(o.pid)}</div>${o.items.map(t => `<div>${esc(t)}</div>`).join("")}<div style="margin-top:6px"><b>${money(o.total)}</b></div></div>`).join("")
       : `<div class="card muted">Ҳоло фармоиш нест.</div>`);
   },
-  receipt() {
-    const r = receiptData || {};
-    return `${backBtn("orders")}<div class="card" style="text-align:center;padding:28px 18px">
-      <div style="width:82px;height:82px;border:6px solid #239b62;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;color:#239b62;font-size:48px;font-weight:900">✓</div>
-      <h2 style="margin:0 0 8px;color:#145c3b">Фармоиш иҷро шуд</h2><h3 style="margin:16px 0">${esc(r.item || "Фармоиш")}</h3>
-      <div class="steps" style="text-align:left"><div style="color:#16804c;font-weight:700">● Пардохт шуд</div><div class="muted" style="margin:5px 0 12px 12px">Аз баланс гирифта шуд</div><div style="color:#16804c;font-weight:700">● Дар кор</div><div class="muted" style="margin:5px 0 12px 12px">Фармоиш коркард шуд</div><div style="color:#16804c;font-weight:700">● Иҷро шуд</div><div class="muted" style="margin:5px 0 0 12px">Пуркунӣ расонида шуд</div></div>
-      <div class="row" style="padding:12px 0;border-bottom:1px solid var(--line)"><span class="muted">Рақами фармоиш</span><b>${esc(r.number || "—")}</b></div>
-      <div class="row" style="padding:12px 0;border-bottom:1px solid var(--line)"><span class="muted">ID-и бозигар</span><b>${esc(r.pid || "—")}</b></div>
-      <div class="row" style="padding:12px 0"><span class="muted">Маблағ</span><b>${money(Number(r.price || 0))}</b></div>
-      <button class="btn" onclick="go('orders')">Фармоишҳои ман</button></div>`;
-  },
   bonus() {
     const bn = S.bonus || { progress: 0, total: 0, refCount: 0, refTopped: 0, refEarned: 0, orders: 0 };
     const left = Math.max(0, BONUS_EVERY - bn.progress);
@@ -482,31 +467,24 @@ const V = {
   },
   wallet() {
     return `<div class="row"><h1>Ҳамён</h1><button class="chip" onclick="go('history')">Таърих ${ic("right", 16)}</button></div>
-      <div class="wcard" style="min-height:250px;background:radial-gradient(circle at 88% 18%,rgba(255,255,255,.18),transparent 36%),repeating-radial-gradient(circle at 85% 30%,transparent 0 13px,rgba(255,255,255,.045) 14px 15px),linear-gradient(135deg,#159653,#075c35)">
-        <div><b style="font-size:18px">♨ AVJ Digital</b><div class="chipic">▦</div></div>
-        <div><small>БАЛАНС</small><strong>${S.balance.toFixed(2).replace(".", ",")} <i>сом.</i></strong></div><small>AVJ WALLET</small></div>
+      <div class="wcard"><div><b style="font-size:18px">Gemffdonatbot</b><div class="chipic"></div></div>
+        <div><small>БАЛАНС</small><strong>${S.balance.toFixed(2).replace(".", ",")} <i>см</i></strong></div><small>TAJ DONAT WALLET</small></div>
       <div class="card" style="margin-top:16px"><b style="font-size:19px">Маблағи пуркунӣ</b>
-        <div class="field"><input id="amount" inputmode="decimal" value="${topAmount}" oninput="setAmount(parseFloat(this.value.replace(',','.'))||0)"><b class="muted">сом.</b></div>
+        <div class="field"><input id="amount" inputmode="decimal" value="${topAmount}" oninput="setAmount(parseFloat(this.value.replace(',','.'))||0)"><b class="muted">см</b></div>
         <div class="amounts">${[20, 50, 100, 200, 500].map(a => `<button class="${topAmount === a ? "on" : ""}" onclick="topAmount=${a};render()">${a}</button>`).join("")}</div>
-        <p class="muted" style="margin-top:12px">Маблағро ворид ё аз боло интихоб кунед. Сипас усули пардохтро интихоб намоед.</p>
-        <div style="font-weight:800;margin:16px 0 8px">Усули пардохт</div>
-        <div class="grid" style="grid-template-columns:1fr 1fr">
-          <button class="pick" style="border:1px solid var(--line)" onclick="paymentMethod='dc';render()"><div style="font-size:28px;font-weight:900;color:#17629b">DC</div><b>Душанбе Сити</b><span class="tag">${paymentMethod==='dc'?'Интихоб шуд':'Интихоб'}</span></button>
-          <button class="pick" style="border:1px solid var(--line)" onclick="paymentMethod='alif';render()"><div style="font-size:28px;font-weight:900;color:#35ad86">Ⓐ</div><b>Алиф</b><span class="tag">${paymentMethod==='alif'?'Интихоб шуд':'Интихоб'}</span></button>
-        </div>
-        <div class="row" style="justify-content:flex-start;margin-top:14px"><button class="chip" style="color:var(--accent)" onclick="termsOpen=!termsOpen;render()">Шартҳо ▾</button>${penBtn("adminTerms()").replace('class="pen"','class="pen inl"')}</div>
+        <div class="row" style="justify-content:flex-start;margin-top:14px"><button class="chip" style="color:var(--accent)" onclick="termsOpen=!termsOpen;render()">Шартҳо ▾</button>${penBtn("adminTerms()").replace("class=\"pen\"","class=\"pen inl\"")}</div>
         ${termsOpen ? `<p class="muted" style="margin-top:8px">${esc(TERMS)}</p>` : ""}
         <label class="check"><input type="checkbox" ${termsOk ? "checked" : ""} onchange="termsOk=this.checked"><span>Шартҳои хизматрасониро қабул мекунам</span></label>
-        <button class="btn" id="paybtn" onclick="startPay()">Пур кардан · ${topAmount} сом.</button></div>`;
+        <button class="btn" id="paybtn" onclick="startPay()">Пур кардан · ${topAmount} см</button></div>`;
   },
   pay() {
     return `${backBtn("wallet")}
-      <div class="card"><div class="row"><b style="font-size:19px">${paymentMethod === "alif" ? "Алиф" : "Душанбе Сити"}</b><span class="tag" id="timer"></span></div>
+      <div class="card"><div class="row"><b style="font-size:19px">Душанбе Сити</b><span class="tag" id="timer"></span></div>
         <p class="muted" style="text-align:center;margin-top:14px">Маҳз интиқол диҳед</p>
         <div class="row" style="justify-content:center;gap:12px;margin:8px 0"><b style="font-size:38px;color:var(--accent)">${payAmount.toFixed(2)} TJS</b>
           <button class="circle" onclick="copyText('${payAmount.toFixed(2)}','Маблағ нусха шуд')" aria-label="Нусха">${ic("copy", 20)}</button></div>
         <button class="btn dark" onclick="openPay()"><span><b style="font-size:19px;display:block">Пардохт кардан</b><span style="font-size:14px;opacity:.85">Истиноди пардохт кушода мешавад</span></span>${ic("out", 22)}</button>
-        <div class="row card" style="margin:12px 0 0;box-shadow:none;background:var(--soft)"><span><span class="muted">Ё ба рақами ${paymentMethod === "alif" ? "Алиф" : "DC"}:</span><br><b style="font-size:20px">${paymentMethod === "alif" ? esc(CFG.alif_number || "Маълумот нест") : PAY_NUMBER}</b></span>
+        <div class="row card" style="margin:12px 0 0;box-shadow:none;background:var(--soft)"><span><span class="muted">Ё ба рақами DC:</span><br><b style="font-size:20px">${PAY_NUMBER}</b></span>
           <button class="circle" onclick="copyText(PAY_NUMBER,'Рақам нусха шуд')" aria-label="Нусха">${ic("copy", 20)}</button></div>
         <ol class="steps"><li>Пулро бо истинод ё ба рақами боло фиристед.</li><li>Интиқолро дар барнома тасдиқ кунед.</li><li>Ба ин ҷо баргашта, чекро фиристед ва «Ман пардохт кардам»-ро пахш кунед.</li></ol></div>
       <div class="card"><b style="font-size:19px">Аллакай пардохтед?</b><p class="muted" style="margin:6px 0 12px">Скриншоти чекро интихоб кунед ва «Ман пардохт кардам»-ро пахш кунед.</p>
