@@ -73,7 +73,6 @@ h1{font-size:26px;margin:18px 0 12px}h2{font-size:20px;margin:22px 0 12px}
 .wcard{border-radius:26px;padding:22px;min-height:220px;color:#fff;background:radial-gradient(circle at 80% 20%,rgba(255,255,255,.18),transparent 45%),linear-gradient(135deg,#22c55e,#0d7a34);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 14px 28px rgba(20,166,74,.3)}
 .wcard .chipic{width:44px;height:32px;border-radius:8px;background:rgba(255,255,255,.55);margin-top:10px}
 .wcard small{letter-spacing:.12em;font-size:12px;opacity:.85}.wcard strong{font-size:44px;display:block}.wcard strong i{font-size:18px;font-style:normal}
-.pay-methods{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.pay-method{position:relative;min-height:126px;border:1.5px solid var(--line);border-radius:18px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:14px;cursor:pointer}.pay-method.selected{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 14%,transparent)}.pay-method img{width:100%;height:55px;object-fit:contain}.pay-method b{font-size:15px}.pay-check{position:absolute;right:9px;top:7px;color:var(--accent);font-weight:900}.pay-method .pay-pen{position:absolute;right:7px;bottom:7px;z-index:2}
 .field{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:20px;padding:6px 18px;margin:12px 0;background:var(--card)}
 .field input{border:0;background:none;font-size:34px;font-weight:800;color:var(--accent2);width:100%;min-width:0;padding:8px 0}
 [data-theme=dark] .field input{color:var(--ink)}
@@ -84,7 +83,25 @@ h1{font-size:26px;margin:18px 0 12px}h2{font-size:20px;margin:22px 0 12px}
 .item:last-child{border-bottom:0}.item .ico{width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}
 .item .grow{flex:1}.item .val{color:var(--muted);font-size:14px}
 .dots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.dot{width:30px;height:30px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:800;color:#fff}.dot.on{background:var(--accent)}
+.pay-methods{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}.pm{position:relative;background:var(--soft);border-radius:18px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}.pm img{width:64px;height:40px;object-fit:contain;border-radius:8px;background:#fff}.pm .pmname{font-size:13px;color:var(--muted)}.pm .pmnum{font-size:20px}.pm .circle{position:absolute;right:12px;bottom:12px}.pm .pkgpen{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--accent);display:grid;place-items:center;border:0;box-shadow:var(--shadow);z-index:2}
 .tag{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--soft);color:var(--accent);font-weight:700;white-space:nowrap}
+.tag.bad{background:#fde2e2;color:#c0392b}
+.vsteps{margin:14px 0 4px}
+.vstep{position:relative;padding:0 0 18px 28px}
+.vstep:last-child{padding-bottom:0}
+.vstep:before{content:"";position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--line);border:2px solid var(--card)}
+.vstep:after{content:"";position:absolute;left:8px;top:16px;bottom:-2px;width:2px;background:var(--line)}
+.vstep:last-child:after{display:none}
+.vstep.on:before{background:var(--accent)}
+.vstep.on:after{background:var(--accent)}
+.vstep.bad:before{background:#c0392b}
+.vstep b{display:block;font-size:15px}
+.vstep small{color:var(--muted);font-size:13px}
+.drows{margin-top:4px}
+.drow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.drow:last-child{border-bottom:0}
+.drow span:first-child{color:var(--muted)}
+.drow b{font-weight:700}
 .idin{width:100%;border:0;border-bottom:1px solid var(--line);background:none;font-size:17px;padding:6px 0;color:var(--ink)}
 .avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#0d7a34);color:#fff;font-size:30px;font-weight:800;display:grid;place-items:center;overflow:hidden;flex:none}
 .avatar img{width:100%;height:100%;object-fit:cover}
@@ -135,13 +152,6 @@ let CFG = {};   // config.json: админ аз бот иваз мекунад (
 try {
   fetch("config.json?t=" + Date.now()).then(r => (r.ok ? r.json() : {})).then(c => {
     CFG = c || {}; if (CFG.terms) TERMS = CFG.terms;
-    // Нархҳое, ки админ дар бот иваз кардааст, ба Mini App низ меоянд.
-    if (CFG.prices) for (const g of GAMES) {
-      const key = BOT_KEYS[g.id], values = key && CFG.prices[key];
-      if (Array.isArray(values)) g.items.forEach((it, i) => {
-        const price = Number(values[i]); if (Number.isFinite(price) && price > 0) it[1] = price;
-      });
-    }
     if (typeof render === "function") render();
   }).catch(() => {});
 } catch (e) {}
@@ -214,11 +224,15 @@ const GAMES = [
 ];
 const IDINFO = { ff: "Free Fire ID", pubg: "PUBG ID", tg: "Telegram @username", steam: "Steam логин" };
 const DONATIX_KEY = { "ff-cis": "ffc", "ff-id": "ffi", "pubg": "pubg", "tg-prem": "tgp", "tg-stars": "tgs" };
+const GAME_BY_CAT = { ffc: "ff-cis", ffi: "ff-id", pubg: "pubg", tgp: "tg-prem", tgs: "tg-stars" };
+function DONATIX_KEY_BY_CAT(ck) { return GAME_BY_CAT[ck] || ck; }
+let S_priceOv = {};
+function priceOf(gid, idx) { const ov = (typeof S !== "undefined" && S.priceOv) ? S.priceOv[gid + ":" + idx] : undefined; if (ov !== undefined && !isNaN(ov)) return ov; const g = GAMES.find(x => x.id === gid); return g.items[idx][1]; }
 const BONUS_EVERY = 10;
 const CATS = [["all","Ҳама","home"],["games","Бозиҳо","game"],["telegram","Telegram","send"]];
 
 /* ===== Ҳолат (дар телефон нигоҳ дошта мешавад — танҳо намоиш) ===== */
-let S = { balance: 0, cart: [], orders: [], topups: [], theme: "light", ids: {}, lang: "tg", bonus: null, clients: null };
+let S = { balance: 0, cart: [], orders: [], topups: [], theme: "light", ids: {}, lang: "tg", bonus: null, clients: null, priceOv: {}, payDc: "", payAlif: "" };
 try { const raw = localStorage.getItem("shop_state"); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
 function save() { try { localStorage.setItem("shop_state", JSON.stringify(S)); } catch (e) {} }
 /* Баланс аз бот: бот ҳангоми кушодани Mini App ?b=баланс мефиристад */
@@ -228,10 +242,13 @@ try {
   const l = qs.get("l"); if (l === "ru" || l === "tg") S.lang = l;
   const num = k => { const v = parseFloat(qs.get(k)); return isFinite(v) ? v : 0; };
   if (qs.has("p")) S.bonus = { progress: num("p"), total: num("bt"), refCount: num("rc"), refTopped: num("rtu"), refEarned: num("re"), orders: num("oc") };
+  if (qs.has("pr")) { S.priceOv = {}; qs.get("pr").split("|").filter(Boolean).forEach(p => { const [ck, ix, pv] = p.split(":"); S.priceOv[DONATIX_KEY_BY_CAT(ck) + ":" + ix] = parseFloat(pv); }); }
+  if (qs.has("dc")) S.payDc = qs.get("dc");
+  if (qs.has("alif")) S.payAlif = qs.get("alif");
   if (qs.has("cl")) S.clients = qs.get("cl").split("|").filter(Boolean).map(p => { const [num, name, bal, blk] = p.split(":"); return { num, name, bal: parseFloat(bal) || 0, blocked: blk === "1" }; });
 } catch (e) {}
 
-let view = "shop", cat = "all", query = "", gameId = null, topAmount = 50, termsOk = false, termsOpen = false, payAmount = 50, payEnd = 0, timerId = null, payProvider = "city";
+let view = "shop", cat = "all", query = "", gameId = null, topAmount = 50, termsOk = false, termsOpen = false, payAmount = 50, payEnd = 0, timerId = null;
 
 /* ===== Забонҳо: тоҷикӣ ва русӣ ===== */
 const RU = [
@@ -282,6 +299,12 @@ function toggleLang() { S.lang = S.lang === "ru" ? "tg" : "ru"; save(); render()
 /* ===== Ёвар ===== */
 const $ = s => document.querySelector(s);
 const money = n => n.toFixed(2).replace(".", ",") + " см";
+function orderStage(status) {
+  const s = status || "";
+  if (s.includes("Бекор")) return { bad: true, stage: 1 };
+  if (s.includes("Иҷро") || s.includes("иҷро")) return { bad: false, stage: 3 };
+  return { bad: false, stage: 2 };
+}
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cartTotal = () => S.cart.reduce((a, i) => a + i.price * i.qty, 0);
 const cartKeys = () => [...new Set(S.cart.map(c => GAMES.find(g => g.id === c.gid).idKey))];
@@ -314,7 +337,7 @@ const isAdmin = () => !!(tgUser && tgUser.id === ADMIN_ID);
 const penBtn = act => isAdmin() ? `<button class="pen" onclick="event.stopPropagation();${act}" aria-label="Таҳрир">${ic("pen", 18)}</button>` : "";
 function adminImg(file) { const stem = file.replace(/\.(jpg|jpeg|png)$/i, ""); openTg(`https://t.me/${BOT}?start=img_${stem}`); }
 function adminTerms() { openTg(`https://t.me/${BOT}?start=terms`); }
-function openPay() { if (payProvider !== "city") return toast("Маълумоти пардохти Алиф ҳоло илова нашудааст"); if (tg && tg.openLink) tg.openLink(PAY_LINK); else window.open(PAY_LINK, "_blank"); }
+function openPay() { if (tg && tg.openLink) tg.openLink(PAY_LINK); else window.open(PAY_LINK, "_blank"); }
 
 /* ===== Амалҳо ===== */
 function isInCart(gid, idx) { return S.cart.some(c => c.gid === gid && c.idx === idx); }
@@ -326,7 +349,7 @@ function toggleCartItem(gid, idx) {
 function addToCart(gid, idx) {
   const g = GAMES.find(x => x.id === gid), it = g.items[idx];
   const found = S.cart.find(c => c.gid === gid && c.idx === idx);
-  if (found) found.qty++; else S.cart.push({ gid, idx, game: g.name, name: it[0], price: it[1], qty: 1 });
+  if (found) found.qty++; else S.cart.push({ gid, idx, game: g.name, name: it[0], price: priceOf(gid, idx), qty: 1 });
   save(); renderCartBar(); toast("Ба сабад илова шуд");
 }
 function changeQty(i, d) { S.cart[i].qty += d; if (S.cart[i].qty <= 0) S.cart.splice(i, 1); save(); render(); }
@@ -399,7 +422,7 @@ function filtered() { return GAMES.filter(g => (cat === "all" || g.cat === cat) 
 function gridHTML(list) {
   if (!list.length) return `<div class="card muted" style="grid-column:1/-1">Чизе ёфт нашуд.</div>`;
   return list.map(g => `<div class="cw"><button class="game" style="--g1:${g.g1};--g2:${g.g2}" onclick="go('game','${g.id}')"><img class="art" src="${g.img || g.id + '.jpg'}?v=${CFG.v || 0}" alt="" onerror="this.remove()">
-    <div><b>${esc(g.name)}</b><div class="sub"><span>аз ${money(Math.min(...g.items.map(i => i[1])))}</span>${ic("right", 18)}</div></div></button>${penBtn("adminImg('" + (g.img || g.id + ".jpg") + "')")}</div>`).join("");
+    <div><b>${esc(g.name)}</b><div class="sub"><span>аз ${money(Math.min(...g.items.map((i, ix) => priceOf(g.id, ix))))}</span>${ic("right", 18)}</div></div></button>${penBtn("adminImg('" + (g.img || g.id + ".jpg") + "')")}</div>`).join("");
 }
 function renderGrid() { $("#grid").innerHTML = gridHTML(filtered()); applyLang($("#grid")); }
 const topBar = () => `<div class="top"><div class="logo">GD</div><div class="brand">Gemff<b>donatbot</b></div><div class="circle">${ic("bell", 20)}</div></div>`;
@@ -425,7 +448,7 @@ const V = {
       <p class="muted" style="margin:-8px 0 12px">Якчанд молро интихоб кардан мумкин аст</p>
       <div class="grid">${g.items.map((it, i) => { const on = isInCart(g.id, i); const pimg = `${g.id}-${i}.jpg`; return `<div style="position:relative"><button class="pick" onclick="toggleCartItem('${g.id}',${i})">
         <span class="cat">${esc(g.name)}</span><span class="radio ${on ? "on" : ""}">${on ? "✓" : ""}</span>
-        <div class="art">${artSvg(g.art, 54)}<img src="${pimg}?v=${CFG.v || 0}" alt="" onerror="this.remove()"></div><b>${esc(it[0])}</b><div class="pr">${money(it[1])}</div>
+        <div class="art">${artSvg(g.art, 54)}<img src="${pimg}?v=${CFG.v || 0}" alt="" onerror="this.remove()"></div><b>${esc(it[0])}</b><div class="pr">${money(priceOf(g.id, i))}</div>
         <span class="addbtn ${on ? "on" : ""}">${on ? "✓ Иловашуд" : "Илова кардан +"}</span></button>${isAdmin() ? `<button class="pkgpen" onclick="event.stopPropagation();adminImg('${pimg}')">${ic("pen", 14)}</button>` : ""}</div>`; }).join("")}</div>`;
   },
   cart() {
@@ -445,9 +468,24 @@ const V = {
       <button class="btn" onclick="checkout()">Харидан — ${money(cartTotal())}</button>`;
   },
   orders() {
-    return `<h1>Фармоишҳо</h1>` + (S.orders.length ? S.orders.map(o => `<div class="card"><div class="row"><b>${o.id}</b><span class="tag">${o.status}</span></div>
-      <div class="muted">${o.date} · ID: ${esc(o.pid)}</div>${o.items.map(t => `<div>${esc(t)}</div>`).join("")}<div style="margin-top:6px"><b>${money(o.total)}</b></div></div>`).join("")
-      : `<div class="card muted">Ҳоло фармоиш нест.</div>`);
+    return `<h1>Фармоишҳо</h1>` + (S.orders.length ? S.orders.map(o => {
+      const st = orderStage(o.status);
+      const steps = st.bad
+        ? [["Пардохт шуд", "Аз баланс гирифта шуд", true, false], ["Бекор шуд", "Маблағ ба баланс баргашт", true, true]]
+        : [["Пардохт шуд", "Аз баланс гирифта шуд", st.stage >= 1, false],
+           ["Дар кор", "Фармоиш назди админ аст", st.stage >= 2, false],
+           ["Иҷро шуд", "Фармоиш иҷро шуд", st.stage >= 3, false]];
+      return `<div class="card">
+        <div class="row"><b style="font-size:17px">${o.id}</b><span class="tag${st.bad ? " bad" : ""}">${esc(o.status)}</span></div>
+        <div class="muted">${o.items.map(t => esc(t)).join(", ")}</div>
+        <div class="vsteps">${steps.map(([title, sub, on, bad]) => `<div class="vstep${on ? " on" : ""}${bad ? " bad" : ""}"><b>${title}</b><small>${sub}</small></div>`).join("")}</div>
+        <div class="drows">
+          <div class="drow"><span>Рақам</span><b>${o.id}</b></div>
+          <div class="drow"><span>Маблағ</span><b>${money(o.total)}</b></div>
+          <div class="drow"><span>ID</span><b>${esc(o.pid)}</b></div>
+          <div class="drow"><span>Сана</span><b>${esc(o.date)}</b></div>
+        </div></div>`;
+    }).join("") : `<div class="card muted">Ҳоло фармоиш нест.</div>`);
   },
   bonus() {
     const bn = S.bonus || { progress: 0, total: 0, refCount: 0, refTopped: 0, refEarned: 0, orders: 0 };
@@ -487,25 +525,27 @@ const V = {
         <button class="btn" id="paybtn" onclick="startPay()">Пур кардан · ${topAmount} см</button></div>`;
   },
   pay() {
-    const logoCard = (key, title, file) => `<div class="pay-method ${payProvider === key ? "selected" : ""}" onclick="payProvider='${key}';render()">
-      <img src="${file}?v=${CFG.v || 0}" alt="${title}" onerror="this.style.display='none'">
-      <b>${title}</b>${payProvider === key ? '<span class="pay-check">✓</span>' : ''}
-      ${penBtn("adminImg('" + file + "')").replace('class="pen"','class="pen inl pay-pen"')}
-    </div>`;
-    const cityPayment = payProvider === "city" ? `<div class="card"><div class="row"><b style="font-size:19px">Душанбе Сити</b><span class="tag" id="timer"></span></div>
+    return `${backBtn("wallet")}
+      <div class="card"><div class="row"><b style="font-size:19px">Душанбе Сити</b><span class="tag" id="timer"></span></div>
         <p class="muted" style="text-align:center;margin-top:14px">Маҳз интиқол диҳед</p>
         <div class="row" style="justify-content:center;gap:12px;margin:8px 0"><b style="font-size:38px;color:var(--accent)">${payAmount.toFixed(2)} TJS</b>
           <button class="circle" onclick="copyText('${payAmount.toFixed(2)}','Маблағ нусха шуд')" aria-label="Нусха">${ic("copy", 20)}</button></div>
-        <button class="btn dark" onclick="openPay()"><span><b style="font-size:19px;display:block">Пардохт кардан</b><span style="font-size:14px;opacity:.85">Барномаи Душанбе Сити кушода мешавад</span></span>${ic("out", 22)}</button>
-        <div class="row card" style="margin:12px 0 0;box-shadow:none;background:var(--soft)"><span><span class="muted">Ё ба рақами DC:</span><br><b style="font-size:20px">${PAY_NUMBER}</b></span>
-          <button class="circle" onclick="copyText(PAY_NUMBER,'Рақам нусха шуд')" aria-label="Нусха">${ic("copy", 20)}</button></div>
+        <button class="btn dark" onclick="openPay()"><span><b style="font-size:19px;display:block">Пардохт кардан</b><span style="font-size:14px;opacity:.85">Истиноди пардохт кушода мешавад</span></span>${ic("out", 22)}</button>
+        <div class="pay-methods">
+          <div class="pm" style="${S.payAlif ? "" : "background:linear-gradient(135deg,rgba(26,166,74,.12),rgba(13,122,52,.12))"}">${isAdmin() ? `<button class="pkgpen" onclick="adminImg('dc.jpg')">${ic("pen", 14)}</button>` : ""}
+            <img src="dc.jpg?v=${CFG.v || 0}" alt="" onerror="this.style.display='none'"><span class="pmname">Душанбе Сити (DC)</span>
+            <b class="pmnum">${esc(S.payDc || PAY_NUMBER)}</b>
+            <button class="circle" onclick="copyText('${esc(S.payDc || PAY_NUMBER)}','Рақам нусха шуд')" aria-label="Нусха">${ic("copy", 18)}</button></div>
+          ${S.payAlif ? `<div class="pm">${isAdmin() ? `<button class="pkgpen" onclick="adminImg('alif.jpg')">${ic("pen", 14)}</button>` : ""}
+            <img src="alif.jpg?v=${CFG.v || 0}" alt="" onerror="this.style.display='none'"><span class="pmname">Алиф</span>
+            <b class="pmnum">${esc(S.payAlif)}</b>
+            <button class="circle" onclick="copyText('${esc(S.payAlif)}','Рақам нусха шуд')" aria-label="Нусха">${ic("copy", 18)}</button></div>` : ""}
+        </div>
         <ol class="steps"><li>Пулро бо истинод ё ба рақами боло фиристед.</li><li>Интиқолро дар барнома тасдиқ кунед.</li><li>Ба ин ҷо баргашта, чекро фиристед ва «Ман пардохт кардам»-ро пахш кунед.</li></ol></div>
       <div class="card"><b style="font-size:19px">Аллакай пардохтед?</b><p class="muted" style="margin:6px 0 12px">Скриншоти чекро интихоб кунед ва «Ман пардохт кардам»-ро пахш кунед.</p>
         <label class="drop"><span>${ic("plus", 22)}</span><span style="background:none;width:auto;height:auto;display:block;color:inherit"><b>Чекро аз файл интихоб кунед</b><br><small class="muted" id="fname"></small></span><input type="file" accept="image/*,application/pdf" hidden onchange="pickCheck(this)"></label>
-        <button class="btn" style="margin-top:12px" onclick="payDone()">Ман пардохт кардам</button></div>` : `<div class="card muted">Пардохти Алиф интихоб шуд. Барои фаъол кардани пардохт, рақам ё истиноди Алифро бояд илова кунем.</div>`;
-    return `${backBtn("wallet")}<h2>Чӣ тавр пардохт мекунед?</h2>
-      <div class="pay-methods">${logoCard("city", "Душанбе Сити", "city.jpg")}${logoCard("alif", "Алиф", "alif.jpg")}</div>
-      ${cityPayment}<button class="btn out" onclick="go('wallet')">Бекор кардан</button>`;
+        <button class="btn" style="margin-top:12px" onclick="payDone()">Ман пардохт кардам</button></div>
+      <button class="btn out" onclick="go('wallet')">Бекор кардан</button>`;
   },
   history() {
     return `${backBtn("wallet")}<h1>Таърихи баланс</h1>` + (S.topups.length ? S.topups.map(t => `<div class="card row"><div><b>${t.id}</b><div class="muted">${t.date}</div></div>
