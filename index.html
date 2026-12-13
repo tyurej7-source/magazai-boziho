@@ -3,10 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GEMDONAT — Мағозаи донати бозӣ</title>
-<meta name="description" content="GEMDONAT — мағозаи онлайн барои донати Free Fire, PUBG Mobile, Telegram Stars ва Premium.">
-<meta property="og:title" content="GEMDONAT">
-<meta property="og:description" content="Мағозаи онлайн барои донати бозӣ ва хизматрасониҳои рақамӣ.">
+<title>Gemffdonatbot</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1aa64a">
 <link rel="icon" href="icon-192.png">
@@ -76,6 +73,7 @@ h1{font-size:26px;margin:18px 0 12px}h2{font-size:20px;margin:22px 0 12px}
 .wcard{border-radius:26px;padding:22px;min-height:220px;color:#fff;background:radial-gradient(circle at 80% 20%,rgba(255,255,255,.18),transparent 45%),linear-gradient(135deg,#22c55e,#0d7a34);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 14px 28px rgba(20,166,74,.3)}
 .wcard .chipic{width:44px;height:32px;border-radius:8px;background:rgba(255,255,255,.55);margin-top:10px}
 .wcard small{letter-spacing:.12em;font-size:12px;opacity:.85}.wcard strong{font-size:44px;display:block}.wcard strong i{font-size:18px;font-style:normal}
+.pay-methods{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.pay-method{position:relative;min-height:126px;border:1.5px solid var(--line);border-radius:18px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:14px;cursor:pointer}.pay-method.selected{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 14%,transparent)}.pay-method img{width:100%;height:55px;object-fit:contain}.pay-method b{font-size:15px}.pay-check{position:absolute;right:9px;top:7px;color:var(--accent);font-weight:900}.pay-method .pay-pen{position:absolute;right:7px;bottom:7px;z-index:2}
 .field{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:20px;padding:6px 18px;margin:12px 0;background:var(--card)}
 .field input{border:0;background:none;font-size:34px;font-weight:800;color:var(--accent2);width:100%;min-width:0;padding:8px 0}
 [data-theme=dark] .field input{color:var(--ink)}
@@ -137,6 +135,13 @@ let CFG = {};   // config.json: админ аз бот иваз мекунад (
 try {
   fetch("config.json?t=" + Date.now()).then(r => (r.ok ? r.json() : {})).then(c => {
     CFG = c || {}; if (CFG.terms) TERMS = CFG.terms;
+    // Нархҳое, ки админ дар бот иваз кардааст, ба Mini App низ меоянд.
+    if (CFG.prices) for (const g of GAMES) {
+      const key = BOT_KEYS[g.id], values = key && CFG.prices[key];
+      if (Array.isArray(values)) g.items.forEach((it, i) => {
+        const price = Number(values[i]); if (Number.isFinite(price) && price > 0) it[1] = price;
+      });
+    }
     if (typeof render === "function") render();
   }).catch(() => {});
 } catch (e) {}
@@ -226,7 +231,7 @@ try {
   if (qs.has("cl")) S.clients = qs.get("cl").split("|").filter(Boolean).map(p => { const [num, name, bal, blk] = p.split(":"); return { num, name, bal: parseFloat(bal) || 0, blocked: blk === "1" }; });
 } catch (e) {}
 
-let view = "shop", cat = "all", query = "", gameId = null, topAmount = 50, termsOk = false, termsOpen = false, payAmount = 50, payEnd = 0, timerId = null;
+let view = "shop", cat = "all", query = "", gameId = null, topAmount = 50, termsOk = false, termsOpen = false, payAmount = 50, payEnd = 0, timerId = null, payProvider = "city";
 
 /* ===== Забонҳо: тоҷикӣ ва русӣ ===== */
 const RU = [
@@ -309,7 +314,7 @@ const isAdmin = () => !!(tgUser && tgUser.id === ADMIN_ID);
 const penBtn = act => isAdmin() ? `<button class="pen" onclick="event.stopPropagation();${act}" aria-label="Таҳрир">${ic("pen", 18)}</button>` : "";
 function adminImg(file) { const stem = file.replace(/\.(jpg|jpeg|png)$/i, ""); openTg(`https://t.me/${BOT}?start=img_${stem}`); }
 function adminTerms() { openTg(`https://t.me/${BOT}?start=terms`); }
-function openPay() { if (tg && tg.openLink) tg.openLink(PAY_LINK); else window.open(PAY_LINK, "_blank"); }
+function openPay() { if (payProvider !== "city") return toast("Маълумоти пардохти Алиф ҳоло илова нашудааст"); if (tg && tg.openLink) tg.openLink(PAY_LINK); else window.open(PAY_LINK, "_blank"); }
 
 /* ===== Амалҳо ===== */
 function isInCart(gid, idx) { return S.cart.some(c => c.gid === gid && c.idx === idx); }
@@ -482,19 +487,25 @@ const V = {
         <button class="btn" id="paybtn" onclick="startPay()">Пур кардан · ${topAmount} см</button></div>`;
   },
   pay() {
-    return `${backBtn("wallet")}
-      <div class="card"><div class="row"><b style="font-size:19px">Душанбе Сити</b><span class="tag" id="timer"></span></div>
+    const logoCard = (key, title, file) => `<div class="pay-method ${payProvider === key ? "selected" : ""}" onclick="payProvider='${key}';render()">
+      <img src="${file}?v=${CFG.v || 0}" alt="${title}" onerror="this.style.display='none'">
+      <b>${title}</b>${payProvider === key ? '<span class="pay-check">✓</span>' : ''}
+      ${penBtn("adminImg('" + file + "')").replace('class="pen"','class="pen inl pay-pen"')}
+    </div>`;
+    const cityPayment = payProvider === "city" ? `<div class="card"><div class="row"><b style="font-size:19px">Душанбе Сити</b><span class="tag" id="timer"></span></div>
         <p class="muted" style="text-align:center;margin-top:14px">Маҳз интиқол диҳед</p>
         <div class="row" style="justify-content:center;gap:12px;margin:8px 0"><b style="font-size:38px;color:var(--accent)">${payAmount.toFixed(2)} TJS</b>
           <button class="circle" onclick="copyText('${payAmount.toFixed(2)}','Маблағ нусха шуд')" aria-label="Нусха">${ic("copy", 20)}</button></div>
-        <button class="btn dark" onclick="openPay()"><span><b style="font-size:19px;display:block">Пардохт кардан</b><span style="font-size:14px;opacity:.85">Истиноди пардохт кушода мешавад</span></span>${ic("out", 22)}</button>
+        <button class="btn dark" onclick="openPay()"><span><b style="font-size:19px;display:block">Пардохт кардан</b><span style="font-size:14px;opacity:.85">Барномаи Душанбе Сити кушода мешавад</span></span>${ic("out", 22)}</button>
         <div class="row card" style="margin:12px 0 0;box-shadow:none;background:var(--soft)"><span><span class="muted">Ё ба рақами DC:</span><br><b style="font-size:20px">${PAY_NUMBER}</b></span>
           <button class="circle" onclick="copyText(PAY_NUMBER,'Рақам нусха шуд')" aria-label="Нусха">${ic("copy", 20)}</button></div>
         <ol class="steps"><li>Пулро бо истинод ё ба рақами боло фиристед.</li><li>Интиқолро дар барнома тасдиқ кунед.</li><li>Ба ин ҷо баргашта, чекро фиристед ва «Ман пардохт кардам»-ро пахш кунед.</li></ol></div>
       <div class="card"><b style="font-size:19px">Аллакай пардохтед?</b><p class="muted" style="margin:6px 0 12px">Скриншоти чекро интихоб кунед ва «Ман пардохт кардам»-ро пахш кунед.</p>
         <label class="drop"><span>${ic("plus", 22)}</span><span style="background:none;width:auto;height:auto;display:block;color:inherit"><b>Чекро аз файл интихоб кунед</b><br><small class="muted" id="fname"></small></span><input type="file" accept="image/*,application/pdf" hidden onchange="pickCheck(this)"></label>
-        <button class="btn" style="margin-top:12px" onclick="payDone()">Ман пардохт кардам</button></div>
-      <button class="btn out" onclick="go('wallet')">Бекор кардан</button>`;
+        <button class="btn" style="margin-top:12px" onclick="payDone()">Ман пардохт кардам</button></div>` : `<div class="card muted">Пардохти Алиф интихоб шуд. Барои фаъол кардани пардохт, рақам ё истиноди Алифро бояд илова кунем.</div>`;
+    return `${backBtn("wallet")}<h2>Чӣ тавр пардохт мекунед?</h2>
+      <div class="pay-methods">${logoCard("city", "Душанбе Сити", "city.jpg")}${logoCard("alif", "Алиф", "alif.jpg")}</div>
+      ${cityPayment}<button class="btn out" onclick="go('wallet')">Бекор кардан</button>`;
   },
   history() {
     return `${backBtn("wallet")}<h1>Таърихи баланс</h1>` + (S.topups.length ? S.topups.map(t => `<div class="card row"><div><b>${t.id}</b><div class="muted">${t.date}</div></div>
