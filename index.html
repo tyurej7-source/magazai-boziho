@@ -70,8 +70,11 @@ h1{font-size:26px;margin:18px 0 12px}h2{font-size:20px;margin:22px 0 12px}
 .btn.ghost{background:var(--soft);color:var(--accent);box-shadow:none}
 .btn.out{background:none;border:1px solid var(--accent);color:var(--accent);box-shadow:none}
 .card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
-.wcard{border-radius:26px;padding:22px;min-height:220px;color:#fff;background:radial-gradient(circle at 80% 20%,rgba(255,255,255,.18),transparent 45%),linear-gradient(135deg,#22c55e,#0d7a34);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 14px 28px rgba(20,166,74,.3)}
-.wcard .chipic{width:44px;height:32px;border-radius:8px;background:rgba(255,255,255,.55);margin-top:10px}
+.wcard{border-radius:26px;padding:22px;min-height:220px;color:#fff;background:repeating-radial-gradient(circle at 78% 30%,rgba(255,255,255,.10) 0,rgba(255,255,255,.10) 1px,transparent 1px,transparent 9px),linear-gradient(135deg,#22c55e,#0d7a34);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 14px 28px rgba(20,166,74,.3);position:relative;overflow:hidden}
+.wcard .chipic{width:38px;height:28px;border-radius:6px;background:linear-gradient(135deg,#e8e8e8,#bfc4c2);margin-top:10px;position:relative}
+.wcard .chipic:before,.wcard .chipic:after{content:"";position:absolute;background:#9aa09d;left:6px;right:6px;height:1px}
+.wcard .chipic:before{top:9px}.wcard .chipic:after{top:18px}
+.wcard .nfc{position:absolute;top:20px;right:22px;width:22px;height:22px;opacity:.9}
 .wcard small{letter-spacing:.12em;font-size:12px;opacity:.85}.wcard strong{font-size:44px;display:block}.wcard strong i{font-size:18px;font-style:normal}
 .field{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:20px;padding:6px 18px;margin:12px 0;background:var(--card)}
 .field input{border:0;background:none;font-size:34px;font-weight:800;color:var(--accent2);width:100%;min-width:0;padding:8px 0}
@@ -514,7 +517,8 @@ const V = {
   },
   wallet() {
     return `<div class="row"><h1>Ҳамён</h1><button class="chip" onclick="go('history')">Таърих ${ic("right", 16)}</button></div>
-      <div class="wcard"><div><b style="font-size:18px">Gemffdonatbot</b><div class="chipic"></div></div>
+      <div class="wcard"><svg class="nfc" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M8 9a5 5 0 0 1 0 6"/><path d="M11.5 6.5a9 9 0 0 1 0 11"/><path d="M15 4a13 13 0 0 1 0 16"/></svg>
+        <div><b style="font-size:18px">Gemffdonatbot</b><div class="chipic"></div></div>
         <div><small>БАЛАНС</small><strong>${S.balance.toFixed(2).replace(".", ",")} <i>см</i></strong></div><small>TAJ DONAT WALLET</small></div>
       <div class="card" style="margin-top:16px"><b style="font-size:19px">Маблағи пуркунӣ</b>
         <div class="field"><input id="amount" inputmode="decimal" value="${topAmount}" oninput="setAmount(parseFloat(this.value.replace(',','.'))||0)"><b class="muted">см</b></div>
