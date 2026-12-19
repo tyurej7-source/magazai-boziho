@@ -252,7 +252,7 @@ const BONUS_EVERY = 10;
 const CATS = [["all","Ҳама","home"],["games","Бозиҳо","game"],["telegram","Telegram","send"]];
 
 /* ===== Ҳолат (дар телефон нигоҳ дошта мешавад — танҳо намоиш) ===== */
-let S = { balance: 0, cart: [], orders: [], topups: [], theme: "light", ids: {}, lang: "tg", bonus: null, clients: null, topupsPending: [], priceOv: {}, payDc: "", payAlif: "" };
+let S = { balance: 0, cart: [], orders: [], topups: [], theme: "light", ids: {}, lang: "tg", bonus: null, clients: null, topupsPending: [], priceOv: {}, payDc: "", payAlif: "", payOther: "" };
 try { const raw = localStorage.getItem("shop_state"); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
 function save() { try { localStorage.setItem("shop_state", JSON.stringify(S)); } catch (e) {} }
 /* Баланс аз бот: бот ҳангоми кушодани Mini App ?b=баланс мефиристад */
@@ -267,6 +267,7 @@ try {
   if (qs.has("alif")) S.payAlif = qs.get("alif");
   if (qs.has("cl")) S.clients = qs.get("cl").split("|").filter(Boolean).map(p => { const [num, name, bal, blk] = p.split(":"); return { num, name, bal: parseFloat(bal) || 0, blocked: blk === "1" }; });
   if (qs.has("tp")) S.topupsPending = qs.get("tp").split("|").filter(Boolean).map(p => { const [id, name, amt] = p.split(":"); return { id, name, amt: parseFloat(amt) || 0 }; });
+  if (qs.has("ob")) S.payOther = qs.get("ob");
 } catch (e) {}
 
 let view = "shop", cat = "all", query = "", gameId = null, topAmount = 50, termsOk = false, termsOpen = false, payAmount = 50, payEnd = 0, timerId = null;
@@ -353,7 +354,7 @@ function spawnSnow(count, burst) {
     if (burst) setTimeout(() => f.remove(), (dur + delay) * 1000 + 300);
   }
 }
-function winterSeason() { const m = new Date().getMonth(); return m === 11 || m === 0; }
+function winterSeason() { return false; /* зимистона хомӯш карда шуд */ }
 if (winterSeason()) { spawnSnow(16, false); document.body.classList.add("winter-bg"); }
 let toastTimer;
 function toast(msg) {
@@ -587,6 +588,9 @@ const V = {
             <img src="alif.jpg?v=${CFG.v || 0}" alt="" onerror="this.style.display='none'"><span class="pmname">Алиф</span>
             <b class="pmnum">${esc(S.payAlif)}</b>
             <button class="circle" onclick="copyText('${esc(S.payAlif)}','Рақам нусха шуд')" aria-label="Нусха">${ic("copy", 18)}</button></div>` : ""}
+          ${S.payOther ? `<div class="pm"><span style="font-size:30px;line-height:1">🏦</span><span class="pmname">Бонки дигар (рақами корт)</span>
+            <b class="pmnum">${esc(S.payOther)}</b>
+            <button class="circle" onclick="copyText('${esc(S.payOther)}','Рақам нусха шуд')" aria-label="Нусха">${ic("copy", 18)}</button></div>` : ""}
         </div>
         <ol class="steps"><li>Пулро бо истинод ё ба рақами боло фиристед.</li><li>Интиқолро дар барнома тасдиқ кунед.</li><li>Ба ин ҷо баргашта, чекро фиристед ва «Ман пардохт кардам»-ро пахш кунед.</li></ol></div>
       <div class="card"><b style="font-size:19px">Аллакай пардохтед?</b><p class="muted" style="margin:6px 0 12px">Скриншоти чекро интихоб кунед ва «Ман пардохт кардам»-ро пахш кунед.</p>
